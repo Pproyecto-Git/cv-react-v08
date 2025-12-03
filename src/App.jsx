@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import './App.css'
 import './index.css'
 
@@ -8,21 +8,28 @@ import Educacion from './components/Educacion'
 import Experiencia from './components/Experiencia'
 import StackTecnologias from './components/StackTecnologias'
 import Proyectos from './components/Proyectos'
-import Habilidades from './components/Habilidades'
+import ToggleHabilidades from './components/ToggleHabilidades'
+import FormularioTecnologia from './components/FormularioTecnologia'
 
 import {
   cabecera,
   perfil,
   educacion,
   experiencia,
-  stackTecnologias,
+  stackTecnologias as tecnologiasIniciales,
   proyectos,
   habilidades
 } from './data/cvData'
 
-export default function App() {
+function App() {
+  const [tecnologias, setTecnologias] = useState(tecnologiasIniciales)
+
+  const agregarTecnologia = (nueva) => {
+    setTecnologias((prev) => [...prev, nueva])
+  }
+
   return (
-    <main className="container" style={{ maxWidth: 900, margin: '0 auto', padding: 20 }}>
+    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px' }}>
       <CabeceraCV
         nombre={cabecera.nombre}
         cargo={cabecera.cargo}
@@ -36,11 +43,15 @@ export default function App() {
 
       <Experiencia experiencias={experiencia} />
 
-      <StackTecnologias tecnologias={stackTecnologias} />
+      <StackTecnologias tecnologias={tecnologias} />
+
+      <FormularioTecnologia onAgregar={agregarTecnologia} />
+
+      <ToggleHabilidades habilidades={habilidades} />
 
       <Proyectos proyectos={proyectos} />
-
-      <Habilidades habilidades={habilidades} />
-    </main>
+    </div>
   )
 }
+
+export default App
