@@ -1,9 +1,19 @@
-# CV React (cv-react-v07)
+# CV React (cv-react-v08)
 
-Proyecto de CV dinámico en React (Vite) que usa datos centralizados y props para renderizar secciones reutilizables.
+Proyecto: CV dinámico e interactivo en React (Vite).  
+Esta versión añade manejo de eventos y estado local para: mostrar/ocultar la sección de habilidades y agregar tecnologías al stack desde un formulario controlado.
 
-## Descripción
-Aplicación que muestra un currículo usando componentes React reutilizables. Los datos están en `src/data/cvData.js` y se pasan por props a los componentes. Cada componente aplica desestructuración de props y renderizado condicional cuando corresponde.
+## Objetivos específicos
+- Aplicar useState para almacenar y actualizar valores de forma reactiva.
+- Responder a eventos del usuario (onClick, onChange, onSubmit).
+- Pasar funciones y valores entre componentes mediante props.
+- Crear componentes reutilizables con lógica propia de interacción.
+
+## Funcionalidades nuevas
+- ToggleHabilidades.jsx — botón para mostrar u ocultar la sección Habilidades (useState + renderizado condicional).
+- FormularioTecnologia.jsx — formulario controlado para agregar tecnologías al stack (useState, onChange, onSubmit).
+- App.jsx centraliza el estado de tecnologías y la función agregarTecnologia(), y controla la visibilidad de Habilidades.
+- Datos iniciales en `src/data/cvData.js` mantenidos, pero la gestión dinámica ocurre en App.jsx.
 
 ## Estructura del proyecto
 mi-app-react/  
@@ -16,10 +26,12 @@ mi-app-react/
 │   │   ├── Educacion.jsx  
 │   │   ├── Experiencia.jsx  
 │   │   ├── StackTecnologias.jsx  
-│   │   ├── Proyectos.jsx   <-- nuevo
-│   │   └── Habilidades.jsx   <-- nuevo
-│   ├── data/   <-- carpeta nueva
-│   │   └── cvData.js   <-- nuevo
+│   │   ├── Proyectos.jsx        
+│   │   ├── Habilidades.jsx  
+│   │   ├── ToggleHabilidades.jsx   ← Nuevo  
+│   │   └── FormularioTecnologia.jsx ← Nuevo  
+│   ├── data/  
+│   │   └── cvData.js  
 │   ├── App.jsx  
 │   ├── index.css  
 │   └── main.jsx  
@@ -28,51 +40,22 @@ mi-app-react/
 ├── README.md  
 └── vite.config.js
 
-## Uso de props y desestructuración (explicación práctica)
-La app centraliza datos en `src/data/cvData.js` y los pasa desde `App.jsx` a cada componente. Los componentes extraen (desestructuran) las props en la firma o internamente para mejorar legibilidad.
+## Resumen técnico
+- App.jsx:
+  - Mantiene `const [tecnologias, setTecnologias] = useState(tecnologiasIniciales)`.
+  - `agregarTecnologia(nueva)` hace `setTecnologias(prev => [...prev, nueva])`.
+  - Pasa `agregarTecnologia` como prop a `FormularioTecnologia`.
+  - Pasa `habilidades` a `ToggleHabilidades`.
 
-Ejemplo de paso de props (App.jsx):
-```jsx
-<CabeceraCV
-  nombre={cabecera.nombre}
-  cargo={cabecera.cargo}
-  ciudad={cabecera.ciudad}
-  contacto={cabecera.contacto}
-/>
+- FormularioTecnologia.jsx:
+  - Inputs controlados con useState.
+  - onSubmit previene la recarga con `e.preventDefault()`.
+  - Llama a la prop `onAgregar(nuevaTecnologia)`.
 
-<Perfil resumen={perfil.resumen} />
-
-<Educacion estudios={educacion} />
-
-<Experiencia experiencias={experiencia} />
-```
-
-Ejemplo de desestructuración en un componente:
-```jsx
-export default function CabeceraCV({ nombre, cargo, ciudad, contacto }) {
-  const { email, telefono } = contacto || {};
-  return ( /* ... */ );
-}
-```
-## captura del como debe verse.
-![imagen del tema](image.png)
-
-Qué debes saber:
-- Nombres de props: usa nombres semánticos (ej. `estudios`, `experiencias`, `tecnologias`).
-- Desestructuración: mejora legibilidad y evita `props.` repetido.
-- Renderizado condicional: cada componente comprueba si el array existe o está vacío y muestra un mensaje alternativo si no hay datos (p. ej. "No se han registrado proyectos.").
-
-## Componentes y props esperadas
-- CabeceraCV.jsx → props: { nombre, cargo, ciudad, contacto: { email, telefono } }
-- Perfil.jsx → props: { resumen }
-- Educacion.jsx → props: { estudios } (array de { id, titulo, institucion, periodo })
-- Experiencia.jsx → props: { experiencias } (array de { id, cargo, empresa, periodo })
-- StackTecnologias.jsx → props: { tecnologias } (array de { id, nombre, tipo })
-- Proyectos.jsx → props: { proyectos } (array de { id, nombre, descripcion, enlace })
-- Habilidades.jsx → props: { habilidades } (array de { id, nombre, nivel })
-
-## Archivo de datos
-Editar `src/data/cvData.js` para personalizar tu CV. Mantén las claves requeridas por los componentes para evitar errores.
+- ToggleHabilidades.jsx:
+  - useState para visibilidad.
+  - Botón con onClick que alterna el estado.
+  - Renderiza `<Habilidades />` condicionalmente.
 
 ## Cómo ejecutar (Windows)
 1. Abrir terminal en la raíz del proyecto:
@@ -84,19 +67,41 @@ Editar `src/data/cvData.js` para personalizar tu CV. Mantén las claves requerid
 4. Abrir la URL que indique Vite (por defecto http://localhost:5173).
 
 ## Commits sugeridos (historial esperado)
-1. refactor: extracción de datos personales a src/data/cvData.js  
-2. feat: componente CabeceraCV ahora recibe props  
-3. feat: desestructuración de props en CabeceraCV  
-4. feat: componente Perfil dinámico con props  
-5. feat: Experiencia mapeada desde arreglo en App.jsx  
-6. feat: componente Educación con props y desestructuración  
-7. docs: actualización del README con explicación del uso de props
+1. chore: organización inicial del proyecto para integración de eventos  
+2. feat: creación de componente ToggleHabilidades con renderizado condicional  
+3. feat: implementación de useState para mostrar/ocultar habilidades  
+4. feat: creación de componente FormularioTecnologia con inputs controlados  
+5. feat: función agregarTecnologia en App.jsx y paso como prop  
+6. feat: renderizado dinámico de tecnologías desde estado  
+7. docs: actualización del README con descripción de eventos y estados
 
-## Buenas prácticas recomendadas
-- Validar props en desarrollo con `prop-types` o migrar a TypeScript.  
-- Separar estilos por componente (CSS modules o archivos por componente).  
-- Mantener datos en `src/data/cvData.js` para facilitar mantenimiento y pruebas.  
-- Escribir pruebas unitarias (React Testing Library / Vitest) para componentes que mapean datos.
+## Autoevaluación sugerida
+1. ¿Qué ventaja ofrece mantener el estado en App.jsx al manejar datos globales del CV?  
+2. ¿Cómo evitaste que el formulario recargara la página?  
+3. ¿Qué función cumple setTecnologias([...prev, nueva]) frente a push()?  
+4. ¿Cómo podrías adaptar FormularioTecnologia para otros datos como idiomas o proyectos?  
+5. ¿Cómo se vería afectado tu código si manejaras el estado directamente en el componente hijo?
+
+## capturas de pantalla
+![imagen de formularios y habilidades](image.png)
+![habilidades mostradas](image-1.png)
+![habilidades ocultas](image-2.png)
+## Entrega esperada
+- Repositorio en GitHub: `cv-react-nombre-aprendiz` (continuación del proyecto anterior).  
+- Inclusión de los componentes `ToggleHabilidades.jsx` y `FormularioTecnologia.jsx`.  
+- Uso correcto de `useState`, `onClick`, `onChange`, `onSubmit`.  
+- Datos iniciales en `src/data/cvData.js`, gestión dinámica en `App.jsx`.  
+- Al menos 7 commits organizados que evidencien el progreso.  
+- README actualizado con:
+  - Descripción de funcionalidades añadidas.
+  - Capturas de pantalla (formulario y habilidades funcionando).
+  - Instrucciones para ejecutar el proyecto (npm install + npm run dev).
+
+## Buenas prácticas
+- Mantener inmutabilidad del estado (usar spread o funciones de actualización).
+- Limpiar inputs después de agregar una tecnología.
+- Validar entrada mínima antes de agregar (evitar objetos vacíos).
+- Documentar cambios con commits claros.
 
 ## Licencia
 MIT — libre uso y modificación.
